@@ -76,10 +76,16 @@ git clone https://github.com/google/gnm.git
 cd gnm
 ```
 
-*   **Core (NumPy + TensorFlow only):**
+*   **Core (NumPy only):**
 
     ```bash
     pip install -e .
+    ```
+
+*   **With TensorFlow support:**
+
+    ```bash
+    pip install -e ".[tensorflow]"
     ```
 
 *   **With JAX support:**

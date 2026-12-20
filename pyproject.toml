@@ -29,18 +29,12 @@ dependencies = [
     "etils",
     "imageio",
     "immutabledict",
-    "importlib_resources",
     "ipywidgets",
     "jaxtyping",
-    "notebook",
     "numpy",
     "opencv-python",
-    "opt-einsum",
-    "rtree",
     "scipy",
-    "tensorflow",
     "tqdm",
-    "trimesh",
     "typeguard==2.13.3",
     "typing_extensions",
 ]
@@ -56,8 +50,11 @@ mitsuba = [
     "drjit",
     "mitsuba",
 ]
+tensorflow = [
+    "tensorflow",
+]
 shape-all = [
-    "google-gnm[jax,pytorch,mitsuba]",
+    "google-gnm[jax,pytorch,tensorflow,mitsuba]",
 ]
 predict = [
     "ai-edge-litert",
@@ -79,9 +76,11 @@ all = [
 dev = [
     "huggingface-hub",
     "kagglehub",
+    "tensorflow",
     "pytest",
     "pylint",
     "mediapy",
+    "trimesh",
 ]
 
 [tool.setuptools.packages.find]
