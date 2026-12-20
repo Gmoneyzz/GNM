@@ -82,7 +82,7 @@ cd gnm
     pip install -e .
     ```
 
-*   **With TensorFlow support:**
+*   **With TensorFlow support (also required for OpenXR conversion in `gnm.shape.conversion.openxr`):**
 
     ```bash
     pip install -e ".[tensorflow]"
@@ -124,7 +124,9 @@ cd gnm
 
 The core model can be loaded as follows. Model weights are downloaded
 automatically on first use from remote CDNs (such as Hugging Face Hub or
-Kaggle Models) and cached locally (in `~/.cache/gnm/models/` by default).
+Kaggle Models) and cached locally (in `~/.cache/gnm/models/` by default). The
+visualization and export examples below also use `trimesh` (included in the
+`dev` extra, `pip install -e ".[dev]"`).
 
 ```python
 from gnm.shape import gnm_numpy

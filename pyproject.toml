@@ -66,6 +66,7 @@ predict = [
     "optax>=0.2.4",
     "pillow",
     "pygltflib",
+    "tensorflow",
 ]
 predict-all = [
     "google-gnm[predict,mitsuba]",
@@ -76,10 +77,10 @@ all = [
 dev = [
     "huggingface-hub",
     "kagglehub",
-    "tensorflow",
-    "pytest",
-    "pylint",
     "mediapy",
+    "pylint",
+    "pytest",
+    "tensorflow",
     "trimesh",
 ]
 
