@@ -62,6 +62,8 @@ _CORE_IMPORTS = ('gnm', 'gnm.shape', 'gnm.prediction', 'gnm.shape.gnm_numpy')
 
 _SHAPE_ALL_REQUIREMENT = 'google-gnm[jax,pytorch,tensorflow,mitsuba]'
 
+_EXTRA_MARKER_RE = re.compile(r"""extra == ['"]([^'"]+)['"]""")
+
 
 def _normalize_name(name: str) -> str:
   """Returns the PEP 503 normalized distribution name."""
@@ -136,6 +138,14 @@ class PyprojectTest(parameterized.TestCase):
     names = {_requirement_name(dep) for dep in self.extras['dev']}
     self.assertIn(dependency, names)
 
+  def test_dev_extra_is_alphabetically_sorted(self):
+    names = [_requirement_name(dep) for dep in self.extras['dev']]
+    self.assertEqual(names, sorted(names))
+
+  def test_predict_extra_includes_tensorflow(self):
+    names = {_requirement_name(dep) for dep in self.extras['predict']}
+    self.assertIn('tensorflow', names)
+
 
 class WheelMetadataTest(parameterized.TestCase):
   """Tests for the metadata produced by the build backend."""
@@ -155,6 +165,15 @@ class WheelMetadataTest(parameterized.TestCase):
         if req.marker is None or 'extra' not in str(req.marker)
     }
 
+  def _tensorflow_extras(self) -> set[str]:
+    """Returns the extras under which tensorflow is conditionally required."""
+    return {
+        _normalize_name(extra)
+        for req in self.requires_dist
+        if _normalize_name(req.name) == 'tensorflow' and req.marker is not None
+        for extra in _EXTRA_MARKER_RE.findall(str(req.marker))
+    }
+
   def test_metadata_provides_tensorflow_extra(self):
     extras = {
         _normalize_name(extra)
@@ -172,8 +191,10 @@ class WheelMetadataTest(parameterized.TestCase):
     for req in tensorflow_reqs:
       self.assertIsNotNone(req.marker, msg=f'{req} is unconditional')
       self.assertIn('extra', str(req.marker), msg=f'{req} is unconditional')
-    markers = ' '.join(str(req.marker) for req in tensorflow_reqs)
-    self.assertIn('tensorflow', markers)
+
+  @parameterized.parameters('tensorflow', 'dev', 'predict')
+  def test_tensorflow_is_required_under_extra(self, extra: str):
+    self.assertIn(extra, self._tensorflow_extras())
 
   @parameterized.parameters(*sorted(_REMOVED_BASE_DEPENDENCIES))
   def test_removed_dependency_is_not_unconditional(self, removed: str):
@@ -198,6 +219,25 @@ class ShapeReadmeTest(absltest.TestCase):
 
   def test_tensorflow_extra_install_is_documented(self):
     self.assertIn('pip install -e ".[tensorflow]"', self.readme)
+
+  def test_tensorflow_bullet_mentions_openxr_conversion(self):
+    bullets = [
+        line
+        for line in self.readme.splitlines()
+        if 'TensorFlow support' in line
+    ]
+    self.assertLen(bullets, 1)
+    self.assertRegex(bullets[0], r'(?i)openxr')
+    self.assertIn('gnm.shape.conversion.openxr', bullets[0])
+
+  def test_loading_section_documents_trimesh_dev_extra(self):
+    heading = '### Loading the GNM Model'
+    self.assertIn(heading, self.readme)
+    section = self.readme.split(heading, 1)[1]
+    # Only the prose before the first code example belongs to this section.
+    intro = section.split('```', 1)[0]
+    self.assertIn('trimesh', intro)
+    self.assertRegex(intro, r'\bdev\b')
 
 
 class CoreImportTest(parameterized.TestCase):
